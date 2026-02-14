@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>便便小助手噗噗 💩</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #e8f5e9 50%, #fff3e0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            animation: bounceIn 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #8d6e63;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #a1887f;
+            margin-top: 5px;
+        }
+
+        /* 主卡片 - 计时器 */
+        .timer-card {
+            background: linear-gradient(145deg, #ffffff, #fff5f5);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(255, 182, 193, 0.3);
+            text-align: center;
+            margin-bottom: 20px;
+            border: 3px solid #ffcdd2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 192, 203, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .poop-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: wiggle 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .poop-icon.pooping {
+            animation: shake 0.5s ease-in-out infinite;
+        }
+
+        .timer-display {
+            font-size: 52px;
+            font-weight: bold;
+            color: #5d4037;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .status-text {
+            font-size: 16px;
+            color: #8d6e63;
+            margin-bottom: 20px;
+            min-height: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffb6c1, #ffcdd2);
+            color: #5d4037;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 182, 193, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #b2dfdb, #80cbc4);
+            color: #37474f;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(128, 203, 196, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* 今日统计 */
+        .stats-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #6d4c41;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:nth-child(1) {
+            border-color: #ffcdd2;
+            background: linear-gradient(145deg, #fff, #ffebee);
+        }
+
+        .stat-card:nth-child(2) {
+            border-color: #c8e6c9;
+            background: linear-gradient(145deg, #fff, #e8f5e9);
+        }
+
+        .stat-card:nth-child(3) {
+            border-color: #bbdefb;
+            background: linear-gradient(145deg, #fff, #e3f2fd);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8d6e63;
+            margin-top: 3px;
+        }
+
+        /* 历史记录 */
+        .history-section {
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 2px solid #f8bbd9;
+        }
+
+        .history-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: #f8bbd9;
+            border-radius: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: linear-gradient(145deg, #fafafa, #f5f5f5);
+            border-radius: 15px;
+            border-left: 4px solid #f8bbd9;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .history-time {
+            font-size: 13px;
+            color: #8d6e63;
+        }
+
+        .history-duration {
+            font-size: 15px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+
+        .history-badge {
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .badge-warning {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .badge-danger {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #bcaaa4;
+        }
+
+        .empty-state .emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* 提示语气泡 */
+        .tip-bubble {
+            background: linear-gradient(135deg, #fff9c4, #fff59d);
+            border-radius: 20px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(255, 249, 196, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .tip-bubble::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 30px;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #fff9c4;
+        }
+
+        .tip-text {
+            color: #5d4037;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* 成就徽章 */
+        .achievements {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, #ffe0b2, #ffcc80);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(255, 183, 77, 0.3);
+        }
+
+        .achievement.locked {
+            background: #e0e0e0;
+            color: #9e9e9e;
+            filter: grayscale(1);
+        }
+
+        /* 动画 */
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.1); }
+            75% { transform: rotate(10deg) scale(1.1); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 完成弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 35px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            animation: bounceIn 0.5s ease;
+            border: 4px solid #ffcdd2;
+        }
+
+        .modal-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: celebrate 1s ease infinite;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #5d4037;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #8d6e63;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #ffb6c1, #ffcdd2);
+            border: none;
+            padding: 12px 35px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #5d4037;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 182, 193, 0.5);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            75% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        /* 清除数据按钮 */
+        .clear-btn {
+            background: none;
+            border: 2px solid #e0e0e0;
+            color: #9e9e9e;
+            padding: 8px 20px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            border-color: #ffcdd2;
+            color: #e57373;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1>🌸 便便小助手噗噗 💩</h1>
+            <div class="subtitle">记录每一次美好的释放 ~</div>
+        </div>
+
+        <!-- 提示语气泡 -->
+        <div class="tip-bubble">
+            <div class="tip-text" id="tipText">💡 小贴士：每天排便1-2次最健康哦，记得多喝水多吃蔬菜！</div>
+        </div>
+
+        <!-- 计时器卡片 -->
+        <div class="timer-card">
+            <div class="poop-icon" id="poopIcon">💩</div>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="status-text" id="statusText">准备好开始了吗？点击开始按钮吧 ~</div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="startBtn" onclick="startPooping()">🚀 开始蹲厕</button>
+                <button class="btn btn-danger" id="endBtn" onclick="endPooping()" disabled>✅ 完事收工</button>
+            </div>
+        </div>
+
+        <!-- 今日统计 -->
+        <div class="stats-section">
+            <div class="section-title">
+                📊 今日统计
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">💩</div>
+                    <div class="stat-value" id="todayCount">0</div>
+                    <div class="stat-label">次数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value" id="todayTotal">0</div>
+                    <div class="stat-label">总时长(分)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value" id="todayAvg">0</div>
+                    <div class="stat-label">平均(分)</div>
+                </div>
+            </div>
+            
+            <!-- 成就徽章 -->
+            <div class="achievements" id="achievements">
+                <div class="achievement locked" id="badge1" title="完成1次蹲厕">
+                    🥉 初出茅庐
+                </div>
+                <div class="achievement locked" id="badge2" title="完成3次蹲厕">
+                    🥈 便便达人
+                </div>
+                <div class="achievement locked" id="badge3" title="完成5次蹲厕">
+                    🥇 蹲厕王者
+                </div>
+                <div class="achievement locked" id="badge4" title="单次超过10分钟">
+                    🐢 慢工出细活
+                </div>
+                <div class="achievement locked" id="badge5" title="单次5分钟内完成">
+                    ⚡ 速战速决
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <div class="history-section">
+            <div class="section-title">
+                📝 今日记录
+                <button class="clear-btn" onclick="clearData()">🗑️ 清除数据</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state">
+                    <div class="emoji">🍃</div>
+                    <div>还没有记录哦，快去释放一下吧 ~</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 完成弹窗 -->
+    <div class="modal" id="completeModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <div class="modal-title" id="modalTitle">释放成功！</div>
+            <div class="modal-text" id="modalText">本次用时 3分30秒，真棒！</div>
+            <button class="modal-btn" onclick="closeModal()">知道啦 ~</button>
+        </div>
+    </div>
+
+    <script>
+        // 状态变量
+        let isPooping = false;
+        let startTime = null;
+        let timerInterval = null;
+        let records = JSON.parse(localStorage.getItem('poopRecords')) || [];
+
+        // 萌萌哒提示语
+        const tips = [
+            "💡 小贴士：每天排便1-2次最健康哦，记得多喝水多吃蔬菜！",
+            "💧 记得多喝水，便便才会更顺畅呢 ~",
+            "🥬 多吃蔬菜水果，肠道更健康哦！",
+            "🏃‍♂️ 适当运动有助于肠道蠕动，别总坐着哦 ~",
+            "🚽 不要憋便便，有感觉就去，对身体好！",
+            "📱 蹲厕别玩手机太久，小心痔疮找上门！",
+            "🧘‍♂️ 放松心情，便便也会更顺畅呢 ~"
+        ];
+
+        const startMessages = [
+            "加油！祝你一路畅通无阻！🚽",
+            "放松身心，享受这一刻 ~ 🧘‍♂️",
+            "肠道大扫除开始啦！💪",
+            "祝你有个愉快的体验！🌸",
+            "释放压力，从这里开始！✨"
+        ];
+
+        const endMessages = [
+            "清爽！感觉整个人都轻了 ~",
+            "完美收官！肠道表示很满意 ~",
+            "棒极了！又是美好的一天！",
+            "恭喜！顺利完成任务！🎉",
+            "轻盈如风，舒畅无比！✨"
+        ];
+
+        // 初始化
+        function init() {
+            updateStats();
+            updateHistory();
+            updateAchievements();
+            rotateTips();
+        }
+
+        // 轮换提示语
+        function rotateTips() {
+            let index = 0;
+            setInterval(() => {
+                index = (index + 1) % tips.length;
+                document.getElementById('tipText').textContent = tips[index];
+            }, 8000);
+        }
+
+        // 开始蹲厕
+        function startPooping() {
+            if (isPooping) return;
+
+            isPooping = true;
+            startTime = new Date();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('endBtn').disabled = false;
+            document.getElementById('poopIcon').classList.add('pooping');
+            
+            const randomMsg = startMessages[Math.floor(Math.random() * startMessages.length)];
+            document.getElementById('statusText').textContent = randomMsg;
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 更新计时器
+        function updateTimer() {
+            const now = new Date();
+            const diff = Math.floor((now - startTime) / 1000);
+            const minutes = Math.floor(diff / 60);
+            const seconds = diff % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // 结束蹲厕
+        function endPooping() {
+            if (!isPooping) return;
+
+            isPooping = false;
+            clearInterval(timerInterval);
+
+            const endTime = new Date();
+            const duration = Math.floor((endTime - startTime) / 1000);
+
+            // 保存记录
+            const record = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                duration: duration,
+                startTime: startTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+                endTime: endTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+            };
+            records.unshift(record);
+            localStorage.setItem('poopRecords', JSON.stringify(records));
+
+            // 重置UI
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('endBtn').disabled = true;
+            document.getElementById('poopIcon').classList.remove('pooping');
+            document.getElementById('timerDisplay').textContent = '00:00';
+            
+            const randomMsg = endMessages[Math.floor(Math.random() * endMessages.length)];
+            document.getElementById('statusText').textContent = randomMsg;
+
+            // 更新统计和历史
+            updateStats();
+            updateHistory();
+            updateAchievements();
+
+            // 显示完成弹窗
+            showCompleteModal(duration);
+        }
+
+        // 显示完成弹窗
+        function showCompleteModal(duration) {
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            const timeStr = minutes > 0 ? `${minutes}分${seconds}秒` : `${seconds}秒`;
+
+            let icon, title, text;
+            
+            if (duration < 180) {
+                icon = '⚡';
+                title = '速战速决！';
+                text = `本次用时 ${timeStr}，真是神速！肠道功能一级棒！`;
+            } else if (duration < 600) {
+                icon = '🎉';
+                title = '释放成功！';
+                text = `本次用时 ${timeStr}，节奏刚刚好，身体很健康哦！`;
+            } else if (duration < 900) {
+                icon = '🐢';
+                title = '慢工出细活~';
+                text = `本次用时 ${timeStr}，建议下次稍微快点，久坐不太好哦！`;
+            } else {
+                icon = '⚠️';
+                title = '时间有点久哦！';
+                text = `本次用时 ${timeStr}，下次记得带本书...啊不对，下次别蹲这么久啦！`;
+            }
+
+            document.getElementById('modalIcon').textContent = icon;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('completeModal').classList.add('show');
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('completeModal').classList.remove('show');
+        }
+
+        // 更新统计
+        function updateStats() {
+            const today = new Date().toDateString();
+            const todayRecords = records.filter(r => new Date(r.date).toDateString() === today);
+            
+            const count = todayRecords.length;
+            const totalSeconds = todayRecords.reduce((sum, r) => sum + r.duration, 0);
+            const totalMinutes = Math.round(totalSeconds / 60);
+            const avgMinutes = count > 0 ? Math.round(totalSeconds / 60 / count) : 0;
+
+            document.getElementById('todayCount').textContent = count;
+            document.getElementById('todayTotal').textContent = totalMinutes;
+            document.getElementById('todayAvg').textContent = avgMinutes;
+        }
+
+        // 更新历史记录
+        function updateHistory() {
+            const today = new Date().toDateString();
+            const todayRecords = records.filter(r => new Date(r.date).toDateString() === today);
+            const listEl = document.getElementById('historyList');
+
+            if (todayRecords.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="emoji">🍃</div>
+                        <div>还没有记录哦，快去释放一下吧 ~</div>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = todayRecords.map(record => {
+                const minutes = Math.floor(record.duration / 60);
+                const seconds = record.duration % 60;
+                const durationStr = minutes > 0 ? `${minutes}分${seconds}秒` : `${seconds}秒`;
+                
+                let badgeClass = 'badge-success';
+                let badgeText = '顺畅';
+                if (record.duration < 180) {
+                    badgeText = '神速';
+                } else if (record.duration > 600) {
+                    badgeClass = 'badge-warning';
+                    badgeText = '稍久';
+                } else if (record.duration > 900) {
+                    badgeClass = 'badge-danger';
+                    badgeText = '超时';
+                }
+
+                return `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-time">${record.startTime} - ${record.endTime}</div>
+                            <div class="history-duration">${durationStr}</div>
+                        </div>
+                        <div class="history-badge ${badgeClass}">${badgeText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 更新成就
+        function updateAchievements() {
+            const today = new Date().toDateString();
+            const todayRecords = records.filter(r => new Date(r.date).toDateString() === today);
+            const count = todayRecords.length;
+            const maxDuration = todayRecords.length > 0 ? Math.max(...todayRecords.map(r => r.duration)) : 0;
+            const minDuration = todayRecords.length > 0 ? Math.min(...todayRecords.map(r => r.duration)) : Infinity;
+
+            // 初出茅庐 - 1次
+            if (count >= 1) unlockBadge('badge1');
+            // 便便达人 - 3次
+            if (count >= 3) unlockBadge('badge2');
+            // 蹲厕王者 - 5次
+            if (count >= 5) unlockBadge('badge3');
+            // 慢工出细活 - 单次超过10分钟
+            if (maxDuration >= 600) unlockBadge('badge4');
+            // 速战速决 - 单次5分钟内
+            if (minDuration < 300 && todayRecords.length > 0) unlockBadge('badge5');
+        }
+
+        function unlockBadge(id) {
+            const badge = document.getElementById(id);
+            if (badge) badge.classList.remove('locked');
+        }
+
+        // 清除数据
+        function clearData() {
+            if (confirm('确定要清除所有记录吗？这个操作不可撤销哦 ~')) {
+                records = [];
+                localStorage.removeItem('poopRecords');
+                updateStats();
+                updateHistory();
+                updateAchievements();
+                document.getElementById('statusText').textContent = '数据已清除，重新开始吧 ~';
+            }
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('completeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 页面加载时初始化
+        init();
+    </script>
+</body>
+</html>
